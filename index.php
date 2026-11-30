@@ -1,40 +1,77 @@
 <?php
-include 'includes/header.php';
 include 'includes/data.php';
+include 'includes/fungsi.php';
+include 'includes/header.php';
+$kategori = array_merge(['Semua'], array_values(array_unique(array_column($produk, 'kategori'))));
 ?>
-
 <main class="wadah">
-  <h1>PayLoka</h1>
-  <p>Kasir digital untuk UMKM</p>
-
-  <div class="kasir">
-    <div class="daftar-produk">
-      <?php foreach ($produk as $p): ?>
-        <div class="kartu" data-nama="<?= $p['nama'] ?>" data-harga="<?= $p['harga'] ?>" data-stok="<?= $p['stok'] ?>">
-          <h3 class="nama"><?= $p['nama'] ?></h3>
-          <p class="harga">Rp<?= number_format($p['harga'], 0, ',', '.') ?></p>
-          <p class="stok">stok <?= $p['stok'] ?></p>
-          <div class="qty">
-            <button type="button" class="kurang">-</button>
-            <span class="jumlah">0</span>
-            <button type="button" class="tambah">+</button>
-          </div>
+  <section class="kasir">
+    <div class="kiri">
+      <div class="toolbar">
+        <input type="search" id="cari" placeholder="Cari nama atau kode produk">
+        <div class="chips">
+          <?php foreach ($kategori as $i => $k): ?>
+            <button type="button" class="chip<?= $i === 0 ? ' aktif' : '' ?>" data-kat="<?= e($k) ?>"><?= e($k) ?></button>
+          <?php endforeach; ?>
         </div>
-      <?php endforeach; ?>
+      </div>
+
+      <div class="daftar-produk">
+        <?php foreach ($produk as $p): $st = statusStok($p['stok']); ?>
+          <article class="kartu" data-kode="<?= e($p['kode']) ?>" data-nama="<?= e($p['nama']) ?>"
+                   data-harga="<?= $p['harga'] ?>" data-stok="<?= $p['stok'] ?>" data-kat="<?= e($p['kategori']) ?>"
+                   data-cari="<?= e(strtolower($p['nama'] . ' ' . $p['kode'])) ?>">
+            <div class="kartu-atas">
+              <span class="ikon"><?= $p['ikon'] ?></span>
+              <span class="badge"><?= e($p['kategori']) ?></span>
+            </div>
+            <h3 class="nama"><?= e($p['nama']) ?></h3>
+            <p class="kode"><?= e($p['kode']) ?> &middot; per <?= e($p['satuan']) ?></p>
+            <p class="harga"><?= formatRupiah($p['harga']) ?></p>
+            <p class="stok stok-<?= $st ?>">
+              <?= $st === 'habis' ? 'Stok habis' : ($st === 'menipis' ? 'Stok menipis: ' . $p['stok'] : 'Stok ' . $p['stok']) ?>
+            </p>
+            <div class="qty">
+              <button type="button" class="kurang" aria-label="Kurangi <?= e($p['nama']) ?>">-</button>
+              <span class="jumlah">0</span>
+              <button type="button" class="tambah" aria-label="Tambah <?= e($p['nama']) ?>" <?= $st === 'habis' ? 'disabled' : '' ?>>+</button>
+            </div>
+          </article>
+        <?php endforeach; ?>
+      </div>
+      <p id="kosong" hidden>Produk tidak ditemukan. Coba kata kunci atau kategori lain.</p>
     </div>
 
-    <aside class="ringkasan">
-      <h2>Ringkasan</h2>
-      <div id="daftar-belanja"><p>Belum ada produk dipilih.</p></div>
-      <p class="baris"><span>Subtotal</span><span id="subtotal">Rp0</span></p>
-      <p class="baris"><span>Diskon 10%</span><span id="diskon">Rp0</span></p>
-      <p class="baris total"><span>Total</span><span id="total">Rp0</span></p>
-      <label for="bayar">Uang dibayar</label>
-      <input type="number" id="bayar" min="0" placeholder="0">
-      <p id="pesan"></p>
-      <button type="button" id="tombol-bayar" class="tombol-bayar" disabled>Bayar</button>
+    <aside class="ringkasan" id="ringkasan">
+      <h2>Ringkasan belanja</h2>
+      <div id="daftar-belanja"><p class="kosong-teks">Belum ada produk dipilih.</p></div>
+      <p class="baris abu"><span>Subtotal</span><span id="sub">Rp0</span></p>
+      <p class="baris abu"><span>Diskon <?= $toko['diskon_persen'] ?>% (min. <?= formatRupiah($toko['diskon_min']) ?>)</span><span id="dis">-Rp0</span></p>
+      <p class="baris abu"><span>PPN <?= $toko['ppn'] ?>%</span><span id="ppn">Rp0</span></p>
+      <p class="baris total"><span>Total</span><span id="tot">Rp0</span></p>
+
+      <form id="form-bayar" method="post" action="struk.php">
+        <input type="hidden" name="items" id="items">
+        <label for="pelanggan">Nama pelanggan (opsional)</label>
+        <input type="text" name="pelanggan" id="pelanggan" placeholder="Umum">
+        <label for="metode">Metode pembayaran</label>
+        <select name="metode" id="metode">
+          <?php foreach ($metode as $m): ?><option><?= e($m) ?></option><?php endforeach; ?>
+        </select>
+        <label for="bayar">Uang dibayar</label>
+        <input type="number" name="bayar" id="bayar" min="0" placeholder="0">
+        <div class="cepat" id="cepat"></div>
+        <p id="pesan" role="status"></p>
+        <button type="submit" id="tombol-bayar" class="tombol-bayar" disabled>Bayar dan cetak struk</button>
+        <button type="button" id="kosongkan" class="tombol-teks">Kosongkan keranjang</button>
+      </form>
     </aside>
-  </div>
+  </section>
 </main>
 
-<?php include 'includes/footer.php'; ?>
+<a href="#ringkasan" class="bar-total"><span id="bar-item">0 item</span><b id="bar-total">Rp0</b></a>
+
+<script>
+const CFG = <?= json_encode(['diskon_min' => $toko['diskon_min'], 'diskon_persen' => $toko['diskon_persen'], 'ppn' => $toko['ppn']]) ?>;
+</script>
+<?php $pakaiJs = true; include 'includes/footer.php'; ?>
