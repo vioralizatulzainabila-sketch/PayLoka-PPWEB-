@@ -170,3 +170,53 @@ h1, h2, h3 {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.struk {
+  max-width: 340px;
+  margin: 24px auto;
+  padding: 20px;
+  background: #FFFEF8;
+  border: 1px solid #D9D4BE;
+  box-shadow: 0 2px 8px rgba(18, 48, 43, 0.08);
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+}
+
+.struk h2 { margin: 0; text-align: center; }
+.struk .tengah { margin: 4px 0; text-align: center; color: #5E7571; }
+.struk hr { border: 0; border-top: 1px dashed #999; margin: 12px 0; }
+.struk .nama-item { margin: 8px 0 0; font-weight: 700; }
+.struk .baris { margin: 2px 0; }
+
+.struk .baris.total {
+  border-top: 0;
+  padding-top: 0;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.struk .baris.total span:last-child { color: inherit; }
+
+.aksi { display: flex; gap: 8px; margin-top: 16px; }
+
+.aksi button, .aksi a {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  border: 1px solid #999;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--teks);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.aksi a {
+  background: var(--kuning);
+  border-color: var(--kuning);
+  font-weight: 700;
+}
+
+@media print { .aksi { display: none; } }

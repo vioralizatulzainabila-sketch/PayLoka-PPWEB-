@@ -72,5 +72,27 @@ semuaKartu.forEach(k => {
 inputBayar.addEventListener('input', cekBayar);
 
 tombolBayar.addEventListener('click', () => {
-  alert('Pembayaran berhasil! Struk dibuat di langkah berikutnya.');
+  const items = [];
+  semuaKartu.forEach(k => {
+    const jumlah = parseInt(k.querySelector('.jumlah').textContent);
+    if (jumlah > 0) {
+      items.push({ nama: k.dataset.nama, jumlah: jumlah });
+    }
+  });
+
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = 'struk.php';
+
+  const data = { items: JSON.stringify(items), bayar: inputBayar.value };
+  for (const nama in data) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = nama;
+    input.value = data[nama];
+    form.appendChild(input);
+  }
+
+  document.body.appendChild(form);
+  form.submit();
 });
