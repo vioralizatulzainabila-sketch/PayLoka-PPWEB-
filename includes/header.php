@@ -13,11 +13,16 @@
   <div class="hero-isi">
     <div>
       <div class="logo">Pay<b>Loka</b><i></i></div>
-      <p>Kasir digital untuk UMKM</p>
+      <h1><?= e($toko['nama']) ?></h1>
+      <p><?= e($toko['slogan']) ?></p>
+      <div class="hero-chip">
+        <span><?= count($produk) ?> produk</span>
+        <span><?= count($kategoriInfo) ?> kategori</span>
+        <span>Buka 07.00 - 22.00</span>
+      </div>
     </div>
     <div class="hero-info">
-      <span><?= e($toko['nama']) ?></span>
-      <span>Kasir: <?= e($toko['kasir']) ?></span>
+      <span>Kasir: <b id="nama-kasir"><?= e($namaKasir ?? 'belum diisi') ?></b></span>
       <span id="jam"><?= date('d/m/Y H:i') ?></span>
     </div>
   </div>

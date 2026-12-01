@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Location: index.php'); exit
 
 $items = json_decode($_POST['items'] ?? '[]', true) ?: [];
 $bayar = (int) ($_POST['bayar'] ?? 0);
-$pelanggan = trim($_POST['pelanggan'] ?? '') ?: 'Umum';
+$kasir = mb_substr(trim($_POST['kasir'] ?? ''), 0, 40) ?: 'Kasir';
 $cara = in_array($_POST['metode'] ?? '', $metode) ? $_POST['metode'] : 'Tunai';
 $namaBank = '';
 foreach ($bank as $b) { if ($cara === 'Transfer' && $b['nama'] === ($_POST['bank'] ?? '')) $namaBank = $b['nama']; }
@@ -37,6 +37,7 @@ $kembalian = hitungKembalian($bayar, $total);
 $noTrx = nomorTransaksi();
 $ref = $cara === 'Tunai' ? '' : strtoupper(substr($cara, 0, 2)) . date('His') . rand(100, 999);
 $judul = 'Struk ' . $noTrx;
+$namaKasir = $kasir;
 include 'includes/header.php';
 ?>
 <main class="wadah">
@@ -47,8 +48,7 @@ include 'includes/header.php';
     <hr>
     <p class="baris"><span>No.</span><span><?= $noTrx ?></span></p>
     <p class="baris"><span>Tanggal</span><span><?= date('d/m/Y H:i') ?></span></p>
-    <p class="baris"><span>Kasir</span><span><?= e($toko['kasir']) ?></span></p>
-    <p class="baris"><span>Pelanggan</span><span><?= e($pelanggan) ?></span></p>
+    <p class="baris"><span>Kasir</span><span><?= e($kasir) ?></span></p>
     <hr>
     <?php foreach ($baris as $b): ?>
       <p class="nama-item"><?= e($b['nama']) ?> <small>(<?= e($b['kode']) ?>)</small></p>

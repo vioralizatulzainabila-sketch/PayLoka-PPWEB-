@@ -2,7 +2,6 @@
 include 'includes/data.php';
 include 'includes/fungsi.php';
 include 'includes/header.php';
-$kategori = array_merge(['Semua'], array_values(array_unique(array_column($produk, 'kategori'))));
 ?>
 <main class="wadah">
   <section class="kasir">
@@ -10,15 +9,17 @@ $kategori = array_merge(['Semua'], array_values(array_unique(array_column($produ
       <div class="toolbar">
         <input type="search" id="cari" placeholder="Cari nama atau kode produk">
         <div class="chips">
-          <?php foreach ($kategori as $i => $k): ?>
-            <button type="button" class="chip<?= $i === 0 ? ' aktif' : '' ?>" data-kat="<?= e($k) ?>"><?= e($k) ?></button>
+          <button type="button" class="chip aktif" data-kat="Semua">✨ Semua</button>
+          <?php foreach ($kategoriInfo as $namaKat => $info): ?>
+            <button type="button" class="chip" data-kat="<?= e($namaKat) ?>"><?= $info[0] ?> <?= e($namaKat) ?></button>
           <?php endforeach; ?>
         </div>
       </div>
 
+      <p class="hitung-produk" id="hitung-produk"><?= count($produk) ?> produk</p>
       <div class="daftar-produk">
         <?php foreach ($produk as $p): $st = statusStok($p['stok']); ?>
-          <article class="kartu" data-kode="<?= e($p['kode']) ?>" data-nama="<?= e($p['nama']) ?>"
+          <article class="kartu" style="--a:<?= e($kategoriInfo[$p['kategori']][1] ?? '#0E6B5C') ?>" data-kode="<?= e($p['kode']) ?>" data-nama="<?= e($p['nama']) ?>"
                    data-harga="<?= $p['harga'] ?>" data-stok="<?= $p['stok'] ?>" data-kat="<?= e($p['kategori']) ?>"
                    data-cari="<?= e(strtolower($p['nama'] . ' ' . $p['kode'])) ?>">
             <div class="kartu-atas">
@@ -52,8 +53,8 @@ $kategori = array_merge(['Semua'], array_values(array_unique(array_column($produ
 
       <form id="form-bayar" method="post" action="struk.php">
         <input type="hidden" name="items" id="items">
-        <label for="pelanggan">Nama pelanggan (opsional)</label>
-        <input type="text" name="pelanggan" id="pelanggan" placeholder="Umum">
+        <label for="kasir">Nama kasir yang jaga</label>
+        <input type="text" name="kasir" id="kasir" maxlength="40" placeholder="Contoh: Sari" required>
         <label>Metode pembayaran</label>
         <div class="metode-pilih">
           <?php foreach ($metode as $i => $m): ?>
