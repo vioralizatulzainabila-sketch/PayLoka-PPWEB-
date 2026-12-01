@@ -111,6 +111,7 @@ function cek() {
     else if (!$('#terima').checked) pesan.textContent = 'Centang setelah pembayaran diterima.';
     else { pesan.textContent = m + ' ' + rp(total) + ' diterima.'; pesan.className = 'cukup'; ok = true; }
   }
+  if (ok && !$('#kasir').value.trim()) { ok = false; pesan.textContent = 'Isi nama kasir yang jaga.'; pesan.className = 'kurang'; }
   $('#tombol-bayar').disabled = !ok;
   $('#tombol-bayar').textContent = m === 'Tunai' ? 'Bayar dan cetak struk' : 'Konfirmasi dan cetak struk';
 }
@@ -126,7 +127,9 @@ function saring() {
   kartu.forEach(k => {
     k.hidden = !((kategoriAktif === 'Semua' || k.dataset.kat === kategoriAktif) && k.dataset.cari.includes(q));
   });
-  $('#kosong').hidden = kartu.some(k => !k.hidden);
+  const tampil = kartu.filter(k => !k.hidden).length;
+  $('#kosong').hidden = tampil > 0;
+  $('#hitung-produk').textContent = tampil + ' produk';
 }
 
 kartu.forEach(k => {
@@ -159,5 +162,16 @@ $('#form-bayar').addEventListener('submit', e => {
 function jam() {
   $('#jam').textContent = new Date().toLocaleString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
+const kasirEl = $('#kasir');
+try { kasirEl.value = localStorage.getItem('payloka_kasir') || ''; } catch (e) {}
+function simpanKasir() {
+  const nama = kasirEl.value.trim();
+  try { localStorage.setItem('payloka_kasir', nama); } catch (e) {}
+  $('#nama-kasir').textContent = nama || 'belum diisi';
+  cek();
+}
+kasirEl.oninput = simpanKasir;
+$('#nama-kasir').textContent = kasirEl.value.trim() || 'belum diisi';
+
 jam(); setInterval(jam, 30000);
 hitung();
