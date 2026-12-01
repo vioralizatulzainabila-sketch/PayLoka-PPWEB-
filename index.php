@@ -54,13 +54,44 @@ $kategori = array_merge(['Semua'], array_values(array_unique(array_column($produ
         <input type="hidden" name="items" id="items">
         <label for="pelanggan">Nama pelanggan (opsional)</label>
         <input type="text" name="pelanggan" id="pelanggan" placeholder="Umum">
-        <label for="metode">Metode pembayaran</label>
-        <select name="metode" id="metode">
-          <?php foreach ($metode as $m): ?><option><?= e($m) ?></option><?php endforeach; ?>
-        </select>
-        <label for="bayar">Uang dibayar</label>
-        <input type="number" name="bayar" id="bayar" min="0" placeholder="0">
-        <div class="cepat" id="cepat"></div>
+        <label>Metode pembayaran</label>
+        <div class="metode-pilih">
+          <?php foreach ($metode as $i => $m): ?>
+            <label><input type="radio" name="metode" value="<?= e($m) ?>" <?= $i === 0 ? 'checked' : '' ?>><span><?= e($m) ?></span></label>
+          <?php endforeach; ?>
+        </div>
+
+        <div id="panel-tunai" class="panel-bayar">
+          <label for="bayar">Uang dibayar</label>
+          <input type="number" name="bayar" id="bayar" min="0" placeholder="0">
+          <div class="cepat" id="cepat"></div>
+        </div>
+
+        <div id="panel-qris" class="panel-bayar" hidden>
+          <div class="qr-kotak"><div id="qr"></div></div>
+          <p class="qr-nominal" id="qr-nominal">Rp0</p>
+          <p class="kecil"><?= e($qris['merchant']) ?> &middot; NMID <?= e($qris['nmid']) ?></p>
+          <p class="kecil">Scan dengan e-wallet atau mobile banking. Berlaku <b id="qr-timer">--:--</b></p>
+          <button type="button" id="qr-ulang" class="tombol-kecil" hidden>Buat ulang kode</button>
+        </div>
+
+        <div id="panel-transfer" class="panel-bayar" hidden>
+          <label for="bank">Bank tujuan</label>
+          <select name="bank" id="bank">
+            <?php foreach ($bank as $b): ?><option><?= e($b['nama']) ?></option><?php endforeach; ?>
+          </select>
+          <div class="rek">
+            <p class="kecil">Nomor rekening</p>
+            <p class="rek-no"><span id="rek-no">-</span><button type="button" id="salin-rek">Salin</button></p>
+            <p class="kecil">Atas nama <b id="rek-nama">-</b></p>
+            <p class="kecil" style="margin-top:10px">Nominal transfer</p>
+            <p class="rek-no"><span id="rek-nominal">Rp0</span><button type="button" id="salin-nom">Salin</button></p>
+          </div>
+        </div>
+
+        <div id="konfirmasi" hidden>
+          <label class="konfirmasi"><input type="checkbox" id="terima"> Pembayaran sudah diterima</label>
+        </div>
         <p id="pesan" role="status"></p>
         <button type="submit" id="tombol-bayar" class="tombol-bayar" disabled>Bayar dan cetak struk</button>
         <button type="button" id="kosongkan" class="tombol-teks">Kosongkan keranjang</button>
@@ -72,6 +103,7 @@ $kategori = array_merge(['Semua'], array_values(array_unique(array_column($produ
 <a href="#ringkasan" class="bar-total"><span id="bar-item">0 item</span><b id="bar-total">Rp0</b></a>
 
 <script>
-const CFG = <?= json_encode(['diskon_min' => $toko['diskon_min'], 'diskon_persen' => $toko['diskon_persen'], 'ppn' => $toko['ppn']]) ?>;
+const CFG = <?= json_encode(['diskon_min' => $toko['diskon_min'], 'diskon_persen' => $toko['diskon_persen'], 'ppn' => $toko['ppn'], 'merchant' => $qris['merchant'], 'nmid' => $qris['nmid'], 'batas_menit' => $qris['batas_menit'], 'bank' => $bank]) ?>;
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <?php $pakaiJs = true; include 'includes/footer.php'; ?>

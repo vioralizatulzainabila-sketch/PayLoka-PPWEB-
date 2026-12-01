@@ -2,8 +2,8 @@ const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
 const $ = s => document.querySelector(s);
 const kartu = [...document.querySelectorAll('.kartu')];
 const qty = {};
-let total = 0;
-let kategoriAktif = 'Semua';
+let total = 0, kategoriAktif = 'Semua', sisaDetik = 0, pewaktu = null, qrHabis = false;
+const metode = () => document.querySelector('input[name="metode"]:checked').value;
 
 function hitung() {
   let sub = 0, item = 0, html = '';
@@ -29,7 +29,7 @@ function hitung() {
   $('#bar-item').textContent = item + ' item';
   $('#bar-total').textContent = rp(total);
   tombolCepat();
-  cek();
+  perbaruiMetode();
 }
 
 function tombolCepat() {
@@ -39,18 +39,80 @@ function tombolCepat() {
   $('#cepat').querySelectorAll('button').forEach(b => b.onclick = () => { $('#bayar').value = b.dataset.v; cek(); });
 }
 
+function perbaruiMetode() {
+  const m = metode();
+  $('#panel-tunai').hidden = m !== 'Tunai';
+  $('#panel-qris').hidden = m !== 'QRIS';
+  $('#panel-transfer').hidden = m !== 'Transfer';
+  $('#konfirmasi').hidden = m === 'Tunai';
+  $('#terima').checked = false;
+  clearInterval(pewaktu);
+  if (m === 'QRIS') buatQr();
+  if (m === 'Transfer') isiBank();
+  cek();
+}
+
+function buatQr() {
+  const kotak = $('#qr');
+  clearInterval(pewaktu);
+  qrHabis = false;
+  kotak.innerHTML = '';
+  $('#qr-nominal').textContent = rp(total);
+  $('#qr-ulang').hidden = true;
+  if (total === 0) { kotak.textContent = 'Pilih produk dulu untuk membuat kode QR.'; $('#qr-timer').textContent = '--:--'; return; }
+  if (typeof QRCode === 'undefined') { kotak.textContent = 'Kode QR gagal dimuat. Cek koneksi internet.'; return; }
+  new QRCode(kotak, { text: ['QRIS', CFG.nmid, CFG.merchant, total, Date.now()].join('|'), width: 180, height: 180 });
+  sisaDetik = CFG.batas_menit * 60;
+  tampilWaktu();
+  pewaktu = setInterval(() => { sisaDetik--; tampilWaktu(); if (sisaDetik <= 0) kedaluwarsa(); }, 1000);
+}
+
+function tampilWaktu() {
+  $('#qr-timer').textContent = String(Math.floor(sisaDetik / 60)).padStart(2, '0') + ':' + String(sisaDetik % 60).padStart(2, '0');
+}
+
+function kedaluwarsa() {
+  clearInterval(pewaktu);
+  qrHabis = true;
+  $('#qr').innerHTML = 'Kode QR kedaluwarsa.';
+  $('#qr-ulang').hidden = false;
+  cek();
+}
+
+function isiBank() {
+  const b = CFG.bank.find(x => x.nama === $('#bank').value) || CFG.bank[0];
+  $('#rek-no').textContent = b.rekening;
+  $('#rek-nama').textContent = b.atas_nama;
+  $('#rek-nominal').textContent = rp(total);
+}
+
+function salin(teks, tombol) {
+  navigator.clipboard.writeText(teks).then(() => {
+    const lama = tombol.textContent;
+    tombol.textContent = 'Tersalin';
+    setTimeout(() => tombol.textContent = lama, 1500);
+  });
+}
+
 function cek() {
-  const bayarEl = $('#bayar'), pesan = $('#pesan');
-  if ($('#metode').value !== 'Tunai') { bayarEl.value = total || ''; bayarEl.readOnly = true; }
-  else bayarEl.readOnly = false;
-  const bayar = parseInt(bayarEl.value) || 0;
+  const m = metode(), pesan = $('#pesan'), bayarEl = $('#bayar');
   let ok = false;
   pesan.className = '';
-  if (total === 0) pesan.textContent = '';
-  else if (!bayar) pesan.textContent = 'Masukkan uang yang dibayar.';
-  else if (bayar < total) { pesan.textContent = 'Uang kurang ' + rp(total - bayar) + '.'; pesan.className = 'kurang'; }
-  else { pesan.textContent = 'Kembalian: ' + rp(bayar - total); pesan.className = 'cukup'; ok = true; }
+  if (m === 'Tunai') {
+    const bayar = parseInt(bayarEl.value) || 0;
+    if (total === 0) pesan.textContent = '';
+    else if (!bayar) pesan.textContent = 'Masukkan uang yang dibayar.';
+    else if (bayar < total) { pesan.textContent = 'Uang kurang ' + rp(total - bayar) + '.'; pesan.className = 'kurang'; }
+    else { pesan.textContent = 'Kembalian: ' + rp(bayar - total); pesan.className = 'cukup'; ok = true; }
+  } else {
+    bayarEl.value = total || '';
+    if (total === 0) pesan.textContent = '';
+    else if (m === 'QRIS' && qrHabis) { pesan.textContent = 'Kode QR kedaluwarsa. Buat ulang kode.'; pesan.className = 'kurang'; }
+    else if (!$('#terima').checked) pesan.textContent = 'Centang setelah pembayaran diterima.';
+    else { pesan.textContent = m + ' ' + rp(total) + ' diterima.'; pesan.className = 'cukup'; ok = true; }
+  }
   $('#tombol-bayar').disabled = !ok;
+  $('#tombol-bayar').textContent = m === 'Tunai' ? 'Bayar dan cetak struk' : 'Konfirmasi dan cetak struk';
 }
 
 function ubah(k, d) {
@@ -78,9 +140,14 @@ document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
   saring();
 });
 
+document.querySelectorAll('input[name="metode"]').forEach(r => r.onchange = perbaruiMetode);
 $('#cari').oninput = saring;
 $('#bayar').oninput = cek;
-$('#metode').onchange = cek;
+$('#bank').onchange = isiBank;
+$('#terima').onchange = cek;
+$('#qr-ulang').onclick = () => { buatQr(); cek(); };
+$('#salin-rek').onclick = e => salin($('#rek-no').textContent, e.target);
+$('#salin-nom').onclick = e => salin(String(total), e.target);
 $('#kosongkan').onclick = () => { for (const k in qty) delete qty[k]; $('#bayar').value = ''; hitung(); };
 
 $('#form-bayar').addEventListener('submit', e => {

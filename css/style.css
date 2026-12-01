@@ -81,3 +81,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .aksi button,.aksi a{flex:1;padding:10px;text-align:center;border:1px solid #999;border-radius:8px;background:transparent;font:inherit;text-decoration:none;color:var(--teks);cursor:pointer}
 .aksi a{background:var(--kuning);border-color:var(--kuning);font-weight:700}
 @media print{.hero,.aksi,.foot{display:none}.wadah{margin:0}.struk{box-shadow:none;border:0}}
+
+.metode-pilih{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.metode-pilih label{margin:0;font-weight:500}
+.metode-pilih input{position:absolute;opacity:0;width:0;padding:0}
+.metode-pilih span{display:block;text-align:center;padding:10px 6px;border:1px solid var(--garis);border-radius:10px;background:var(--krem);cursor:pointer}
+.metode-pilih input:checked+span{background:var(--hijau);border-color:var(--hijau);color:#fff;font-weight:600}
+.metode-pilih input:focus-visible+span{outline:3px solid var(--kuning);outline-offset:2px}
+.panel-bayar{margin-top:6px}
+.qr-kotak{display:grid;place-items:center;min-height:210px;margin-top:14px;padding:14px;border:2px dashed var(--garis);border-radius:14px;background:#fff;text-align:center;color:var(--abu)}
+.qr-nominal{margin:10px 0 2px;text-align:center;font:800 24px 'Bricolage Grotesque',sans-serif;color:var(--hijau)}
+.kecil{margin:2px 0;text-align:center;font-size:13px;color:var(--abu)}
+.rek{margin-top:12px;padding:14px;border:1px solid var(--garis);border-radius:12px;background:var(--krem)}
+.rek .kecil{text-align:left}
+.rek-no{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 6px;font:700 20px 'Bricolage Grotesque',sans-serif}
+.rek-no button,.tombol-kecil{border:1px solid var(--garis);background:#fff;padding:5px 12px;border-radius:8px;font:500 13px 'Figtree',sans-serif;cursor:pointer}
+.rek-no button:hover,.tombol-kecil:hover{background:var(--kuning)}
+.tombol-kecil{display:block;margin:8px auto 0}
+.konfirmasi{display:flex!important;align-items:center;gap:10px;margin-top:14px!important;font-weight:600}
+.konfirmasi input{width:20px!important;height:20px;padding:0!important;accent-color:var(--hijau)}
