@@ -8,6 +8,8 @@ $items = json_decode($_POST['items'] ?? '[]', true) ?: [];
 $bayar = (int) ($_POST['bayar'] ?? 0);
 $pelanggan = trim($_POST['pelanggan'] ?? '') ?: 'Umum';
 $cara = in_array($_POST['metode'] ?? '', $metode) ? $_POST['metode'] : 'Tunai';
+$namaBank = '';
+foreach ($bank as $b) { if ($cara === 'Transfer' && $b['nama'] === ($_POST['bank'] ?? '')) $namaBank = $b['nama']; }
 
 $baris = [];
 $subtotal = 0;
@@ -28,10 +30,13 @@ foreach ($items as $item) {
 $diskon = hitungDiskon($subtotal, $toko);
 $ppn = hitungPpn($subtotal - $diskon, $toko);
 $total = $subtotal - $diskon + $ppn;
+if ($cara !== 'Tunai') $bayar = $total;
 if (!$baris || $bayar < $total) { header('Location: index.php'); exit; }
 $kembalian = hitungKembalian($bayar, $total);
 
-$judul = 'Struk ' . nomorTransaksi();
+$noTrx = nomorTransaksi();
+$ref = $cara === 'Tunai' ? '' : strtoupper(substr($cara, 0, 2)) . date('His') . rand(100, 999);
+$judul = 'Struk ' . $noTrx;
 include 'includes/header.php';
 ?>
 <main class="wadah">
@@ -40,7 +45,7 @@ include 'includes/header.php';
     <p class="tengah"><?= e($toko['alamat']) ?></p>
     <p class="tengah">Telp <?= e($toko['telp']) ?></p>
     <hr>
-    <p class="baris"><span>No.</span><span><?= nomorTransaksi() ?></span></p>
+    <p class="baris"><span>No.</span><span><?= $noTrx ?></span></p>
     <p class="baris"><span>Tanggal</span><span><?= date('d/m/Y H:i') ?></span></p>
     <p class="baris"><span>Kasir</span><span><?= e($toko['kasir']) ?></span></p>
     <p class="baris"><span>Pelanggan</span><span><?= e($pelanggan) ?></span></p>
@@ -55,7 +60,8 @@ include 'includes/header.php';
     <p class="baris"><span>Diskon <?= $diskon ? $toko['diskon_persen'] . '%' : '' ?></span><span>-<?= formatRupiah($diskon) ?></span></p>
     <p class="baris"><span>PPN <?= $toko['ppn'] ?>%</span><span><?= formatRupiah($ppn) ?></span></p>
     <p class="baris besar"><span>Total</span><span><?= formatRupiah($total) ?></span></p>
-    <p class="baris"><span>Bayar (<?= e($cara) ?>)</span><span><?= formatRupiah($bayar) ?></span></p>
+    <p class="baris"><span>Bayar (<?= e($cara . ($namaBank ? ' ' . $namaBank : '')) ?>)</span><span><?= formatRupiah($bayar) ?></span></p>
+    <?php if ($ref): ?><p class="baris"><span>No. referensi</span><span><?= $ref ?></span></p><?php endif; ?>
     <p class="baris besar"><span>Kembali</span><span><?= formatRupiah($kembalian) ?></span></p>
     <hr>
     <p class="tengah">Terima kasih, datang lagi!</p>

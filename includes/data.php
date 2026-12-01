@@ -27,3 +27,10 @@ $produk = [
     ['kode'=>'KBT-002','nama'=>'Deterjen 800 g','kategori'=>'Kebutuhan','satuan'=>'bungkus','harga'=>19000,'stok'=>10,'ikon'=>'🧺'],
     ['kode'=>'KBT-003','nama'=>'Pasta Gigi','kategori'=>'Kebutuhan','satuan'=>'tube','harga'=>12000,'stok'=>5,'ikon'=>'🪥'],
 ];
+$bank = [
+    ['nama' => 'BCA', 'rekening' => '1234567890', 'atas_nama' => 'Warung Bu Sari'],
+    ['nama' => 'BRI', 'rekening' => '0987654321012', 'atas_nama' => 'Warung Bu Sari'],
+    ['nama' => 'Mandiri', 'rekening' => '1400012345678', 'atas_nama' => 'Warung Bu Sari'],
+    ['nama' => 'BNI', 'rekening' => '0123456789', 'atas_nama' => 'Warung Bu Sari'],
+];
+$qris = ['merchant' => 'WARUNG BU SARI', 'nmid' => 'ID1023456789012', 'batas_menit' => 5];
