@@ -100,3 +100,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .tombol-kecil{display:block;margin:8px auto 0}
 .konfirmasi{display:flex!important;align-items:center;gap:10px;margin-top:14px!important;font-weight:600}
 .konfirmasi input{width:20px!important;height:20px;padding:0!important;accent-color:var(--hijau)}
+
+/* tampilan toko serba ada */
+.hero{padding:26px 16px 84px;background:radial-gradient(circle at 92% 8%,rgba(242,182,50,.45),transparent 40%),radial-gradient(rgba(255,255,255,.09) 1.5px,transparent 1.5px) 0 0/22px 22px,linear-gradient(135deg,var(--hijau),var(--hijau-tua))}
+.hero .logo{font-size:20px;opacity:.9}
+.hero h1{margin:14px 0 4px;font-size:clamp(26px,5vw,40px);line-height:1.1;letter-spacing:-.5px}
+.hero-chip{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:13px}
+.hero-chip span{border:1px solid rgba(255,255,255,.35);padding:4px 12px;border-radius:99px}
+.hero-info b{color:var(--kuning)}
+.chip{display:flex;align-items:center;gap:6px;background:#fff}
+.chip.aktif{background:var(--hijau)}
+.hitung-produk{margin:0 0 10px;color:var(--abu);font-size:14px}
+.kartu{border-top:5px solid var(--a,var(--hijau));padding-top:12px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.kartu:hover{transform:translateY(-3px)}
+.kartu.dipilih{border-top-color:var(--a,var(--hijau))}
+.ikon{background:color-mix(in srgb,var(--a,#0E6B5C) 18%,#fff)}
+.badge{background:color-mix(in srgb,var(--a,#0E6B5C) 14%,#fff);color:var(--teks)}
+.ringkasan{border-top:5px solid var(--kuning)}
+@media(max-width:480px){.daftar-produk{grid-template-columns:repeat(2,1fr);gap:10px}.kartu{padding:10px}.nama{font-size:15px}.harga{font-size:17px}}
