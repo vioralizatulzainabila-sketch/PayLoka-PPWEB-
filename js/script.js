@@ -2,6 +2,7 @@ const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
 const $ = s => document.querySelector(s);
 const kartu = [...document.querySelectorAll('.kartu')];
 const qty = {};
+let terakhir = '';
 let total = 0, kategoriAktif = 'Semua', sisaDetik = 0, pewaktu = null, qrHabis = false;
 const metode = () => document.querySelector('input[name="metode"]:checked').value;
 
@@ -14,14 +15,14 @@ function hitung() {
     if (j > 0) {
       const t = Number(k.dataset.harga) * j;
       sub += t; item += j;
-      html += `<p class="baris"><span>${k.dataset.nama} &times;${j}</span><span>${rp(t)}</span></p>`;
+      html += `<p class="baris${k.dataset.kode === terakhir ? ' baru' : ''}"><span>${k.dataset.nama} &times;${j}</span><span>${rp(t)}</span></p>`;
     }
   });
   const diskon = sub >= CFG.diskon_min ? Math.round(sub * CFG.diskon_persen / 100) : 0;
   const ppn = Math.round((sub - diskon) * CFG.ppn / 100);
   total = sub - diskon + ppn;
 
-  $('#daftar-belanja').innerHTML = html || '<p class="kosong-teks">Belum ada produk dipilih.</p>';
+  $('#daftar-belanja').innerHTML = html || '<p class="kosong-teks">Struk masih kosong.<br>Pilih produk di sebelah kiri.</p>';
   $('#sub').textContent = rp(sub);
   $('#dis').textContent = '-' + rp(diskon);
   $('#ppn').textContent = rp(ppn);
@@ -119,6 +120,7 @@ function cek() {
 function ubah(k, d) {
   const kode = k.dataset.kode, stok = Number(k.dataset.stok);
   qty[kode] = Math.max(0, Math.min(stok, (qty[kode] || 0) + d));
+  terakhir = kode;
   hitung();
 }
 
@@ -173,5 +175,28 @@ function simpanKasir() {
 kasirEl.oninput = simpanKasir;
 $('#nama-kasir').textContent = kasirEl.value.trim() || 'belum diisi';
 
+function statHariIni() {
+  if (!$('#st-trx')) return;
+  try {
+    const d = JSON.parse(localStorage.getItem('payloka_hari_ini') || 'null');
+    const ok = d && d.tgl === new Date().toLocaleDateString('en-CA');
+    $('#st-trx').textContent = ok ? d.trx : 0;
+    $('#st-omzet').textContent = rp(ok ? d.omzet : 0);
+    $('#st-item').textContent = ok ? d.item : 0;
+  } catch (e) {}
+}
+
+// ketik kode produk lalu Enter = seperti scan barcode
+$('#cari').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const hasil = kartu.filter(k => !k.hidden);
+  if (hasil.length === 1) { ubah(hasil[0], 1); $('#cari').select(); }
+});
+// tekan / untuk langsung ke kolom cari
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#cari').focus(); }
+});
+
+statHariIni();
 jam(); setInterval(jam, 30000);
 hitung();
