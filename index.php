@@ -25,7 +25,7 @@ include 'includes/header.php';
 
       <div class="product-grid">
         <?php foreach ($produk as $p): $st = statusStok($p['stok']); ?>
-          <div class="kartu" data-kode="<?= e($p['kode']) ?>" data-nama="<?= e($p['nama']) ?>"
+          <div class="kartu" style="--a:<?= e($kategoriInfo[$p['kategori']][1] ?? '#12355B') ?>" data-kode="<?= e($p['kode']) ?>" data-nama="<?= e($p['nama']) ?>"
                data-harga="<?= $p['harga'] ?>" data-stok="<?= $p['stok'] ?>"
                data-kat="<?= e($p['kategori']) ?>"
                data-cari="<?= e(strtolower($p['nama'] . ' ' . $p['kode'])) ?>">
