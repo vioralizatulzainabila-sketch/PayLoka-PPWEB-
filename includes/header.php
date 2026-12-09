@@ -17,7 +17,7 @@ if (!isset($judul)) $judul = 'PayLoka - Kasir';
   <div class="container topbar-inner">
     <div>
       <div class="brand-title">PayLoka</div>
-      <div class="brand-sub"><?= e($toko['nama']) ?> &middot; Malang</div>
+     <div class="brand-sub"><?= e($toko['nama']) ?></div>
     </div>
     <div class="topbar-right">
       <span>Kasir: <b id="nama-kasir">-</b></span>

@@ -132,22 +132,26 @@ include 'includes/header.php';
 </a>
 
 <script>
-window.addEventListener('error', e => {
-  const bar = document.createElement('div');
+window.addEventListener('error', function (e) {
+  var bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999;padding:12px 16px;background:#E5383B;color:#fff;font:600 14px sans-serif';
   bar.textContent = 'Error JS: ' + e.message + ' (baris ' + e.lineno + ')';
   document.body.appendChild(bar);
 });
-
-const CFG = <?= json_encode([
-  'diskon_min' => $toko['diskon_min'],
-  'diskon_persen' => $toko['diskon_persen'],
-  'ppn' => $toko['ppn'],
-  'merchant' => $qris['merchant'],
-  'nmid' => $qris['nmid'],
-  'batas_menit' => $qris['batas_menit'],
-  'bank' => $bank,
-]) ?>;
+</script>
+<script>
+const CFG = <?php
+  $cfg = json_encode([
+    'diskon_min' => $toko['diskon_min'],
+    'diskon_persen' => $toko['diskon_persen'],
+    'ppn' => $toko['ppn'],
+    'merchant' => $qris['merchant'],
+    'nmid' => $qris['nmid'],
+    'batas_menit' => $qris['batas_menit'],
+    'bank' => $bank,
+  ], JSON_PARTIAL_OUTPUT_ON_ERROR);
+  echo $cfg ?: '{"diskon_min":100000,"diskon_persen":10,"ppn":11,"merchant":"TOKO BERKAH JAYA","nmid":"ID1023456789012","batas_menit":5,"bank":[]}';
+?>;
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -254,6 +258,7 @@ function kedaluwarsa() {
 
 function isiBank() {
   const b = CFG.bank.find(x => x.nama === $('#bank').value) || CFG.bank[0];
+  if (!b) return;
   $('#rek-no').textContent = b.rekening;
   $('#rek-nama').textContent = b.atas_nama;
   $('#rek-nominal').textContent = rp(total);

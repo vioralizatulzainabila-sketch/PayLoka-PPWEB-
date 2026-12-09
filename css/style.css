@@ -20,7 +20,6 @@ button{cursor:pointer}
 .layout{display:grid;gap:40px;margin:36px 0}
 @media(min-width:960px){
   .layout{grid-template-columns:minmax(0,1fr) 420px;align-items:start}
-  .cart-panel{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto}
 }
 
 /* cari + kategori */

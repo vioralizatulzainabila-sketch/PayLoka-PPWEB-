@@ -2,7 +2,7 @@
 $toko = [
     'nama' => 'Toko Serba Ada Berkah Jaya',
     'slogan' => 'Semua kebutuhan harian, lengkap dalam satu toko',
-    'alamat' => 'Jl. Raya Merdeka No. 45, Malang',
+    'alamat' => 'Jl. Raya Merdeka No. 45',
     'telp' => '0812-3456-7890',
     'ppn' => 11,
     'diskon_min' => 100000,
