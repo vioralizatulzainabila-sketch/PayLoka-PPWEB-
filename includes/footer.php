@@ -4,7 +4,7 @@
 </footer>
 
 <?php if (!empty($pakaiJs)): ?>
-<script src="js/script.js"></script>
+<script src="js/script.js?v=<?= time() ?>"></script>
 <?php endif; ?>
 
 </body>
