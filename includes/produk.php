@@ -1,41 +1,5 @@
 <?php
-$toko = [
-    'nama' => 'Toko Serba Ada Berkah Jaya',
-    'slogan' => 'Semua kebutuhan harian, lengkap dalam satu toko',
-    'alamat' => 'Jl. Raya Merdeka No. 45',
-    'telp' => '0812-3456-7890',
-    'ppn' => 11,
-    'diskon_min' => 100000,
-    'diskon_persen' => 10,
-];
-
-$metode = ['Tunai', 'QRIS', 'Transfer'];
-
-$bank = [
-    ['nama' => 'BCA', 'rekening' => '1234567890', 'atas_nama' => 'Toko Berkah Jaya'],
-    ['nama' => 'BRI', 'rekening' => '0987654321012', 'atas_nama' => 'Toko Berkah Jaya'],
-    ['nama' => 'Mandiri', 'rekening' => '1400012345678', 'atas_nama' => 'Toko Berkah Jaya'],
-    ['nama' => 'BNI', 'rekening' => '0123456789', 'atas_nama' => 'Toko Berkah Jaya'],
-];
-
-$qris = ['merchant' => 'TOKO BERKAH JAYA', 'nmid' => 'ID1023456789012', 'batas_menit' => 5];
-
-// kategori => [ikon, warna]
-$kategoriInfo = [
-    'Sembako'    => ['🌾', '#E0A100'],
-    'Makanan'    => ['🍜', '#E8623F'],
-    'Minuman'    => ['🥤', '#1E88C8'],
-    'Snack'      => ['🍪', '#8E5BC7'],
-    'Bayi'       => ['🍼', '#E26DA0'],
-    'Perawatan'  => ['🧴', '#12A38E'],
-    'Kebersihan' => ['🧺', '#3FA34D'],
-    'Kesehatan'  => ['💊', '#D9453D'],
-    'Alat Tulis' => ['✏️', '#3B5BDB'],
-    'Elektronik' => ['🔌', '#5C6B7A'],
-];
-
-// Data ditulis ringkas: kategori|nama|satuan|harga|stok|ikon
-// lalu diubah menjadi array produk lengkap (kode dibuat otomatis).
+// Format: kategori|nama|satuan|harga|stok awal|ikon
 $daftar = <<<'DATA'
 Sembako|Beras Premium 5 kg|karung|72000|8|🍚
 Sembako|Gula Pasir 1 kg|kg|17000|25|🧂
@@ -99,18 +63,25 @@ Elektronik|Senter LED|buah|20000|11|🔦
 Elektronik|Power Bank 10000 mAh|buah|120000|4|📱
 DATA;
 
+// Stok yang sudah berubah (terjual / ditambah) disimpan di data/stok.json
+$stokTersimpan = bacaJson('stok.json');
+
 $produk = [];
-$urut = [];
+$nomor = [];
+
 foreach (explode("\n", trim($daftar)) as $baris) {
-    [$kat, $nama, $satuan, $harga, $stok, $ikon] = explode('|', trim($baris));
-    $urut[$kat] = ($urut[$kat] ?? 0) + 1;
-    $produk[] = [
-        'kode' => strtoupper(substr($kat, 0, 3)) . '-' . str_pad($urut[$kat], 3, '0', STR_PAD_LEFT),
-        'nama' => $nama,
+    [$kat, $nama, $satuan, $harga, $stokAwal, $ikon] = explode('|', trim($baris));
+
+    $nomor[$kat] = ($nomor[$kat] ?? 0) + 1;
+    $kode = strtoupper(substr($kat, 0, 3)) . '-' . str_pad($nomor[$kat], 3, '0', STR_PAD_LEFT);
+
+    $produk[$kode] = [
+        'kode'     => $kode,
+        'nama'     => $nama,
         'kategori' => $kat,
-        'satuan' => $satuan,
-        'harga' => (int) $harga,
-        'stok' => (int) $stok,
-        'ikon' => $ikon,
+        'satuan'   => $satuan,
+        'harga'    => (int) $harga,
+        'stok'     => $stokTersimpan[$kode] ?? (int) $stokAwal,
+        'ikon'     => $ikon,
     ];
 }
