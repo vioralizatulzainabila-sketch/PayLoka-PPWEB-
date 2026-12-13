@@ -3,9 +3,9 @@
   Viora Lizatul Zainabila &amp; Restia Afdela Putri
 </footer>
 
-<?php if (!empty($pakaiJs)): ?>
-<script src="js/script.js?v=<?= time() ?>"></script>
-<?php endif; ?>
+<?php foreach ($skrip ?? [] as $berkas): ?>
+<script src="js/<?= e($berkas) ?>?v=<?= time() ?>"></script>
+<?php endforeach; ?>
 
 </body>
 </html>
