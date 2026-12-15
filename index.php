@@ -17,8 +17,7 @@ include 'includes/header.php';
       <div class="chips">
         <button type="button" class="chip aktif" data-kat="Semua">Semua</button>
         <?php foreach ($kategori as $nama => $info): ?>
-          <button type="button" class="chip" data-kat="<?= e($nama) ?>"><?= $info[0] ?> <?= e($nama) ?></button>
-        <?php endforeach; ?>
+<button type="button" class="chip" data-kat="<?= e($nama) ?>"><?= e($nama) ?></button>        <?php endforeach; ?>
       </div>
 
       <p class="product-count" id="hitung-produk"><?= count($produk) ?> produk</p>
